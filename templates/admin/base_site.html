@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Patitas del Valle{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  :root {
+    --primary: #215747;
+    --secondary: #184235;
+    --header-bg: #215747;
+    --header-color: #ffffff;
+    --header-link-color: #ffffff;
+    --accent: #facc15;
+    --link-fg: #215747;
+    --link-hover-color: #14362c;
+    --button-bg: #215747;
+    --button-hover-bg: #184235;
+    --default-button-bg: #215747;
+    --default-button-hover-bg: #184235;
+  }
+
+  .boton-volver-panel {
+    display: inline-block;
+    margin-left: 12px;
+    padding: 4px 10px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff !important;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .boton-volver-panel:hover {
+    background: rgba(255, 255, 255, 0.3);
+  }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}">🐾 Patitas del Valle · Administración</a>
+  <a class="boton-volver-panel" href="{% url 'panel_admin' %}">← Volver al Panel</a>
+</div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
