@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Editar perfil{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card tarjeta p-4">
+      <h1 class="h3 fw-bold mb-3">Editar mis datos</h1>
+      {% include 'incluidos/errores.html' %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="first_name">Nombre</label>
+            <input class="form-control" type="text" id="first_name" name="first_name" value="{{ datos.first_name }}" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="last_name">Apellido</label>
+            <input class="form-control" type="text" id="last_name" name="last_name" value="{{ datos.last_name }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="telefono">Teléfono (10 dígitos)</label>
+            <input class="form-control" type="text" id="telefono" name="telefono" value="{{ datos.telefono }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="barrio">Barrio</label>
+            <input class="form-control" type="text" id="barrio" name="barrio" value="{{ datos.barrio }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label" for="direccion">Dirección de entrega</label>
+            <input class="form-control" type="text" id="direccion" name="direccion" value="{{ datos.direccion }}">
+          </div>
+        </div>
+        <button class="btn btn-patitas mt-3" type="submit">Guardar</button>
+        <a class="btn btn-link mt-3" href="{% url 'perfil' %}">Cancelar</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
