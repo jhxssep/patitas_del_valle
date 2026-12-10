@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Productos{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 fw-bold mb-3">Productos para su mascota</h1>
+
+<div class="card tarjeta p-3 mb-4">
+  <form class="row g-2 align-items-center" method="get">
+    <div class="col-md-3">
+      <select class="form-select" name="categoria">
+        <option value="">Todas las categorías</option>
+        {% for categoria in categorias %}
+        <option value="{{ categoria.id }}" {% if categoria_id == categoria.id|stringformat:"s" %}selected{% endif %}>{{ categoria.nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <input class="form-control" type="search" name="q" value="{{ busqueda }}" placeholder="Buscar por nombre">
+    </div>
+    <div class="col-md-2">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="economicos" name="economicos" value="1" {% if economicos %}checked{% endif %}>
+        <label class="form-check-label small" for="economicos">Menos de $50.000</label>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <button class="btn btn-patitas" type="submit">Filtrar</button>
+      <a class="btn btn-link" href="{% url 'lista_productos' %}">Limpiar</a>
+    </div>
+  </form>
+</div>
+
+<div class="row g-3">
+  {% for producto in productos %}
+  <div class="col-sm-6 col-lg-3">
+    <div class="card tarjeta tarjeta-animada h-100">
+      {% if producto.imagen %}
+      <img class="imagen-producto" src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+      {% else %}
+      <div class="sin-imagen"><i class="bi bi-box2-heart"></i></div>
+      {% endif %}
+      <div class="card-body d-flex flex-column">
+        <span class="badge etiqueta align-self-start mb-2">{{ producto.categoria.nombre }}</span>
+        <h5 class="card-title h6 fw-bold">{{ producto.nombre }}</h5>
+        <p class="precio fs-5 mt-auto mb-1">${{ producto.precio|floatformat:0 }}</p>
+        {% if producto.stock == 0 %}
+        <small class="text-danger fw-semibold mb-2">Agotado</small>
+        {% elif producto.stock < 5 %}
+        <small class="text-warning fw-semibold mb-2">Quedan {{ producto.stock }} unidades</small>
+        {% else %}
+        <small class="text-success mb-2">Disponible</small>
+        {% endif %}
+        <a class="btn btn-sm btn-patitas w-100" href="{% url 'detalle_producto' producto.id %}">Ver detalle</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-muted">No encontramos productos con esos criterios.</p>
+  {% endfor %}
+</div>
+{% endblock %}
