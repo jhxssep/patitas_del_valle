@@ -4,7 +4,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from app_catalogo.models import Producto
+from app_catalogo.models import Producto, Servicio
 from app_usuarios.models import Perfil
 from app_usuarios.permisos import es_administrador
 
@@ -58,6 +58,43 @@ def quitar_del_carrito(request, id):
 
 
 @require_POST
+def agregar_servicio_al_carrito(request, id):
+    servicio = get_object_or_404(Servicio, id=id, activo=True)
+    cantidad = max(1, carrito.entero(request.POST.get("cantidad"), 1))
+    carrito.agregar_servicio(request, servicio.id, cantidad)
+    messages.success(request, f"El servicio «{servicio.nombre}» se agregó al carrito.")
+    return redirect("ver_carrito")
+
+
+@require_POST
+def agregar_todos_servicios(request):
+    servicios = Servicio.objects.filter(activo=True)
+    if not servicios.exists():
+        messages.warning(request, "No hay servicios activos para agregar.")
+        return redirect("lista_servicios")
+    for servicio in servicios:
+        carrito.agregar_servicio(request, servicio.id, 1)
+    messages.success(request, f"Se agregaron {servicios.count()} servicio(s) al carrito.")
+    return redirect("ver_carrito")
+
+
+@require_POST
+def actualizar_servicio_carrito(request, id):
+    get_object_or_404(Servicio, id=id)
+    cantidad = carrito.entero(request.POST.get("cantidad"), 1)
+    carrito.fijar_servicio(request, id, cantidad)
+    messages.info(request, "Carrito actualizado.")
+    return redirect("ver_carrito")
+
+
+@require_POST
+def quitar_servicio_carrito(request, id):
+    carrito.quitar_servicio(request, id)
+    messages.info(request, "Servicio retirado del carrito.")
+    return redirect("ver_carrito")
+
+
+@require_POST
 def vaciar_carrito(request):
     carrito.vaciar(request)
     messages.info(request, "Su carrito quedó vacío.")
@@ -68,7 +105,7 @@ def vaciar_carrito(request):
 def confirmar_pedido(request):
     items, total = carrito.detallar(request)
     if not items:
-        messages.warning(request, "Su carrito está vacío. Agregue productos antes de confirmar.")
+        messages.warning(request, "Su carrito está vacío. Agregue productos o servicios antes de confirmar.")
         return redirect("lista_productos")
 
     perfil = Perfil.objects.filter(usuario=request.user).first()
@@ -98,15 +135,18 @@ def confirmar_pedido(request):
                 )
                 for item in items:
                     producto = item["producto"]
+                    servicio = item["servicio"]
                     DetallePedido.objects.create(
                         pedido=pedido,
                         producto=producto,
-                        nombre_producto=producto.nombre,
-                        precio_unitario=producto.precio,
+                        servicio=servicio,
+                        nombre_producto=item["nombre"],
+                        precio_unitario=item["precio"],
                         cantidad=item["cantidad"],
                     )
-                    producto.stock -= item["cantidad"]
-                    producto.save(update_fields=["stock"])
+                    if producto is not None:
+                        producto.stock -= item["cantidad"]
+                        producto.save(update_fields=["stock"])
 
             carrito.vaciar(request)
             messages.success(request, f"¡Gracias por su compra! Su pedido #{pedido.id} fue registrado.")

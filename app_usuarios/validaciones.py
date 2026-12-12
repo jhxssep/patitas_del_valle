@@ -4,37 +4,64 @@ from django.core.exceptions import ValidationError
 
 from .models import Mascota
 
-CAMPOS_REGISTRO = ("username", "first_name", "last_name", "email", "telefono", "direccion", "barrio")
+CAMPOS_REGISTRO = (
+    "username",
+    "first_name",
+    "last_name",
+    "email",
+    "email2",
+    "telefono",
+    "direccion",
+    "barrio",
+)
 
 
 def validar_registro(datos, password, password2):
     errores = []
 
-    if not datos["username"]:
+    if not datos.get("username"):
         errores.append("El nombre de usuario es obligatorio.")
     elif len(datos["username"]) > 150:
         errores.append("El nombre de usuario no puede superar los 150 caracteres.")
     elif User.objects.filter(username__iexact=datos["username"]).exists():
         errores.append("Ese nombre de usuario ya está en uso.")
 
-    if not datos["first_name"]:
+    if not datos.get("first_name"):
         errores.append("El nombre es obligatorio.")
     elif len(datos["first_name"]) < 2:
         errores.append("El nombre debe tener al menos 2 letras.")
 
-    correo = datos["email"]
-    if "@" not in correo or "." not in correo.split("@")[-1]:
+    if not datos.get("last_name"):
+        errores.append("El apellido es obligatorio.")
+    elif len(datos["last_name"]) < 2:
+        errores.append("El apellido debe tener al menos 2 letras.")
+
+    correo = datos.get("email", "")
+    correo2 = datos.get("email2", "")
+    if not correo or "@" not in correo or "." not in correo.split("@")[-1]:
         errores.append("El correo electrónico no es válido.")
+    elif correo.lower() != correo2.lower():
+        errores.append("Los correos electrónicos no coinciden.")
     elif User.objects.filter(email__iexact=correo).exists():
         errores.append("Ya existe una cuenta con ese correo electrónico.")
 
-    if datos["telefono"]:
-        if not datos["telefono"].isdigit():
-            errores.append("El teléfono debe contener solo números.")
-        elif len(datos["telefono"]) != 10:
-            errores.append("El teléfono debe tener 10 dígitos.")
+    telefono = datos.get("telefono", "")
+    if not telefono:
+        errores.append("El teléfono es obligatorio.")
+    elif not telefono.isdigit():
+        errores.append("El teléfono debe contener solo números.")
+    elif len(telefono) != 10:
+        errores.append("El teléfono debe tener 10 dígitos.")
 
-    if password != password2:
+    if not datos.get("barrio"):
+        errores.append("El barrio es obligatorio.")
+
+    if not datos.get("direccion"):
+        errores.append("La dirección de entrega es obligatoria.")
+
+    if not password or not password2:
+        errores.append("Debe ingresar y confirmar la contraseña.")
+    elif password != password2:
         errores.append("Las contraseñas no coinciden.")
     else:
         try:

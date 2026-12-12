@@ -5,16 +5,16 @@ def validar_pedido(datos, items):
     errores = []
     metodos_validos = [codigo for codigo, _ in Pedido.METODOS_PAGO]
 
-    if not datos["direccion_entrega"]:
+    if not datos.get("direccion_entrega"):
         errores.append("La dirección de entrega es obligatoria.")
-    if datos["metodo_pago"] not in metodos_validos:
+    if datos.get("metodo_pago") not in metodos_validos:
         errores.append("Seleccione un método de pago válido.")
 
     for item in items:
-        producto = item["producto"]
-        if not producto.disponible:
-            errores.append(f"«{producto.nombre}» ya no está disponible.")
-        elif item["cantidad"] > producto.stock:
-            errores.append(f"Solo quedan {producto.stock} unidad(es) de «{producto.nombre}».")
+        producto = item.get("producto")
+        if producto is not None and item["cantidad"] > producto.stock:
+            errores.append(
+                f"No hay suficiente inventario de «{producto.nombre}» (disponibles: {producto.stock})."
+            )
 
     return errores

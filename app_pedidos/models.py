@@ -1,7 +1,10 @@
+from decimal import Decimal
+
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 
-from app_catalogo.models import Producto
+from app_catalogo.models import Producto, Servicio
 
 
 class Pedido(models.Model):
@@ -23,7 +26,12 @@ class Pedido(models.Model):
     metodo_pago = models.CharField(max_length=15, choices=METODOS_PAGO, default="CONTRAENTREGA")
     direccion_entrega = models.CharField(max_length=200)
     notas = models.CharField(max_length=200, blank=True)
-    total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    total = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0,
+        validators=[MinValueValidator(Decimal("0.00"))],
+    )
 
     class Meta:
         ordering = ["-creado_en"]
@@ -34,10 +42,15 @@ class Pedido(models.Model):
 
 class DetallePedido(models.Model):
     pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name="detalles")
-    producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT, null=True, blank=True)
+    servicio = models.ForeignKey(Servicio, on_delete=models.PROTECT, null=True, blank=True)
     nombre_producto = models.CharField(max_length=120)
-    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
-    cantidad = models.PositiveIntegerField()
+    precio_unitario = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.00"))],
+    )
+    cantidad = models.PositiveIntegerField(validators=[MinValueValidator(1)])
 
     @property
     def subtotal(self):

@@ -1,7 +1,11 @@
+import random
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -25,27 +29,88 @@ def registro(request):
         errores = validar_registro(datos, password, password2)
 
         if not errores:
-            usuario = User.objects.create_user(
-                username=datos["username"],
-                email=datos["email"],
-                password=password,
-                first_name=datos["first_name"],
-                last_name=datos["last_name"],
-            )
-            Perfil.objects.create(
-                usuario=usuario,
-                telefono=datos["telefono"],
-                direccion=datos["direccion"],
-                barrio=datos["barrio"],
-            )
-            cliente, _ = crear_roles()
-            usuario.groups.add(cliente)
+            codigo = f"{random.randint(100000, 999999)}"
+            request.session["registro_pendiente"] = {
+                "datos": datos,
+                "password": password,
+                "codigo": codigo,
+            }
+            enviado = False
+            if getattr(settings, "EMAIL_HOST", ""):
+                try:
+                    send_mail(
+                        "Código de verificación · Patitas del Valle",
+                        f"Hola {datos['first_name']}, tu código de verificación es: {codigo}",
+                        getattr(settings, "DEFAULT_FROM_EMAIL", "no-reply@patitas.local"),
+                        [datos["email"]],
+                        fail_silently=False,
+                    )
+                    enviado = True
+                except Exception:
+                    enviado = False
 
-            login(request, usuario)
-            messages.success(request, f"¡Bienvenido(a), {usuario.first_name}! Su cuenta fue creada correctamente.")
-            return redirect("inicio")
+            if enviado:
+                messages.info(request, f"Enviamos un código de 6 dígitos a {datos['email']}.")
+            else:
+                messages.info(
+                    request,
+                    f"Código de verificación generado para {datos['email']}: {codigo}",
+                )
+            return redirect("verificar_correo")
 
     return render(request, "app_usuarios/registro.html", {"errores": errores, "datos": datos})
+
+
+def verificar_correo(request):
+    if request.user.is_authenticated:
+        return redirect("inicio")
+
+    pendiente = request.session.get("registro_pendiente")
+    if not pendiente:
+        messages.warning(request, "Primero complete el formulario de registro.")
+        return redirect("registro")
+
+    errores = []
+    if request.method == "POST":
+        codigo_ingresado = request.POST.get("codigo", "").strip()
+        if codigo_ingresado != pendiente["codigo"]:
+            errores.append("El código de verificación es incorrecto.")
+        else:
+            datos = pendiente["datos"]
+            if User.objects.filter(username__iexact=datos["username"]).exists():
+                errores.append("Ese nombre de usuario ya fue registrado.")
+            elif User.objects.filter(email__iexact=datos["email"]).exists():
+                errores.append("Ese correo electrónico ya fue registrado.")
+            else:
+                usuario = User.objects.create_user(
+                    username=datos["username"],
+                    email=datos["email"],
+                    password=pendiente["password"],
+                    first_name=datos["first_name"],
+                    last_name=datos["last_name"],
+                )
+                Perfil.objects.create(
+                    usuario=usuario,
+                    telefono=datos["telefono"],
+                    direccion=datos["direccion"],
+                    barrio=datos["barrio"],
+                )
+                cliente, _ = crear_roles()
+                usuario.groups.add(cliente)
+                request.session.pop("registro_pendiente", None)
+
+                login(request, usuario)
+                messages.success(
+                    request,
+                    f"¡Bienvenido(a), {usuario.first_name}! Su correo fue verificado y su cuenta creada.",
+                )
+                return redirect("inicio")
+
+    return render(
+        request,
+        "app_usuarios/verificar_correo.html",
+        {"errores": errores, "correo": pendiente["datos"]["email"]},
+    )
 
 
 def iniciar_sesion(request):

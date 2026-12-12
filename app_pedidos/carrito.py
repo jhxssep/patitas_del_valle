@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from app_catalogo.models import Producto
+from app_catalogo.models import Producto, Servicio
 
 CLAVE_SESION = "carrito"
 
@@ -39,6 +39,27 @@ def quitar(request, producto_id):
     fijar(request, producto_id, 0)
 
 
+def agregar_servicio(request, servicio_id, cantidad=1):
+    carrito = leer(request)
+    clave = f"s_{servicio_id}"
+    carrito[clave] = carrito.get(clave, 0) + cantidad
+    guardar(request, carrito)
+
+
+def fijar_servicio(request, servicio_id, cantidad):
+    carrito = leer(request)
+    clave = f"s_{servicio_id}"
+    if cantidad <= 0:
+        carrito.pop(clave, None)
+    else:
+        carrito[clave] = cantidad
+    guardar(request, carrito)
+
+
+def quitar_servicio(request, servicio_id):
+    fijar_servicio(request, servicio_id, 0)
+
+
 def vaciar(request):
     guardar(request, {})
 
@@ -49,16 +70,51 @@ def cantidad_total(request):
 
 def detallar(request):
     carrito = leer(request)
-    ids = [int(clave) for clave in carrito if str(clave).isdigit()]
-    productos = Producto.objects.filter(id__in=ids)
+    ids_productos = [int(clave) for clave in carrito if str(clave).isdigit()]
+    ids_servicios = [
+        int(clave[2:])
+        for clave in carrito
+        if str(clave).startswith("s_") and str(clave)[2:].isdigit()
+    ]
+
+    productos = Producto.objects.filter(id__in=ids_productos)
+    servicios = Servicio.objects.filter(id__in=ids_servicios)
 
     items = []
     total = Decimal("0")
+
     for producto in productos:
         cantidad = carrito[str(producto.id)]
         subtotal = producto.precio * cantidad
-        items.append({"producto": producto, "cantidad": cantidad, "subtotal": subtotal})
+        items.append(
+            {
+                "tipo": "producto",
+                "producto": producto,
+                "servicio": None,
+                "nombre": producto.nombre,
+                "precio": producto.precio,
+                "cantidad": cantidad,
+                "subtotal": subtotal,
+            }
+        )
         total += subtotal
+
+    for servicio in servicios:
+        cantidad = carrito[f"s_{servicio.id}"]
+        subtotal = servicio.precio * cantidad
+        items.append(
+            {
+                "tipo": "servicio",
+                "producto": None,
+                "servicio": servicio,
+                "nombre": servicio.nombre,
+                "precio": servicio.precio,
+                "cantidad": cantidad,
+                "subtotal": subtotal,
+            }
+        )
+        total += subtotal
+
     return items, total
 
 

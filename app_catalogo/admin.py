@@ -1,7 +1,14 @@
+from django import forms
 from django.contrib import admin
+from django.db import models
 from django.utils.html import format_html
 
 from .models import Categoria, Producto, Servicio
+
+SIN_NEGATIVOS = {
+    models.DecimalField: {"widget": forms.NumberInput(attrs={"min": "0", "step": "0.01"})},
+    models.PositiveIntegerField: {"widget": forms.NumberInput(attrs={"min": "0"})},
+}
 
 
 class CategoriaAdmin(admin.ModelAdmin):
@@ -10,6 +17,7 @@ class CategoriaAdmin(admin.ModelAdmin):
 
 
 class ProductoAdmin(admin.ModelAdmin):
+    formfield_overrides = SIN_NEGATIVOS
     list_display = ("nombre", "categoria", "precio", "stock", "alerta_stock", "disponible")
     list_filter = ("categoria", "disponible")
     search_fields = ("nombre", "categoria__nombre")
@@ -26,6 +34,7 @@ class ProductoAdmin(admin.ModelAdmin):
 
 
 class ServicioAdmin(admin.ModelAdmin):
+    formfield_overrides = SIN_NEGATIVOS
     list_display = ("nombre", "tipo", "precio", "duracion_minutos", "activo")
     list_filter = ("tipo", "activo")
     search_fields = ("nombre",)

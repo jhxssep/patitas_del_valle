@@ -13,7 +13,7 @@
       <ul class="list-group list-group-flush mb-3">
         {% for item in items %}
         <li class="list-group-item px-0 d-flex justify-content-between">
-          <span>{{ item.cantidad }} × {{ item.producto.nombre }}</span>
+          <span>{{ item.cantidad }} × {{ item.nombre }}</span>
           <span>${{ item.subtotal|floatformat:0 }}</span>
         </li>
         {% endfor %}
