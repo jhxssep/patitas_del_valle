@@ -81,18 +81,19 @@ def detallar(request):
     servicios = Servicio.objects.filter(id__in=ids_servicios)
 
     items = []
-    total = Decimal("0")
+    total = Decimal("0.00")
 
     for producto in productos:
-        cantidad = carrito[str(producto.id)]
-        subtotal = producto.precio * cantidad
+        cantidad = int(carrito[str(producto.id)])
+        precio = Decimal(str(producto.precio))
+        subtotal = precio * cantidad
         items.append(
             {
                 "tipo": "producto",
                 "producto": producto,
                 "servicio": None,
                 "nombre": producto.nombre,
-                "precio": producto.precio,
+                "precio": precio,
                 "cantidad": cantidad,
                 "subtotal": subtotal,
             }
@@ -100,15 +101,16 @@ def detallar(request):
         total += subtotal
 
     for servicio in servicios:
-        cantidad = carrito[f"s_{servicio.id}"]
-        subtotal = servicio.precio * cantidad
+        cantidad = int(carrito[f"s_{servicio.id}"])
+        precio = Decimal(str(servicio.precio))
+        subtotal = precio * cantidad
         items.append(
             {
                 "tipo": "servicio",
                 "producto": None,
                 "servicio": servicio,
                 "nombre": servicio.nombre,
-                "precio": servicio.precio,
+                "precio": precio,
                 "cantidad": cantidad,
                 "subtotal": subtotal,
             }
