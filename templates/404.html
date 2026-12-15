@@ -3,12 +3,12 @@
 {% block titulo %}Página no encontrada{% endblock %}
 
 {% block contenido %}
-<div class="card tarjeta text-center py-5 px-3">
-  <p class="display-3 text-success mb-2"><i class="bi bi-search"></i></p>
-  <h1 class="h2 fw-bold">Esta página se perdió paseando</h1>
-  <p class="text-muted mb-4">No encontramos lo que busca. Puede que la dirección esté mal escrita o que el producto ya no exista.</p>
+<div class="card tarjeta tarjeta-acento-terracota p-5 text-center mx-auto" style="max-width: 540px;">
+  <p class="precio fs-2 mb-1">404</p>
+  <h1 class="h4 fw-bold mb-2">Esta ruta no existe</h1>
+  <p class="text-muted mb-4">El enlace que abriste no está disponible o cambió de dirección.</p>
   <div>
-    <a class="btn btn-patitas" href="{% url 'inicio' %}">Volver al inicio</a>
+    <a class="btn btn-marca" href="{% url 'inicio' %}">Volver al inicio</a>
   </div>
 </div>
 {% endblock %}
