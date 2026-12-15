@@ -8,25 +8,25 @@
 
 <div class="row g-4">
   <div class="col-md-5">
-    <div class="card tarjeta p-4">
-      <h2 class="h5 fw-bold mb-3">Resumen</h2>
+    <div class="card tarjeta tarjeta-acento-terracota p-4">
+      <h2 class="h5 fw-bold mb-3">Resumen del pedido</h2>
       <ul class="list-group list-group-flush mb-3">
         {% for item in items %}
         <li class="list-group-item px-0 d-flex justify-content-between">
           <span>{{ item.cantidad }} × {{ item.nombre }}</span>
-          <span>${{ item.subtotal|floatformat:0 }}</span>
+          <span class="fw-semibold">${{ item.subtotal|floatformat:0 }}</span>
         </li>
         {% endfor %}
         <li class="list-group-item px-0 d-flex justify-content-between fw-bold">
-          <span>Total</span><span class="precio">${{ total|floatformat:0 }}</span>
+          <span>Total a pagar</span><span class="precio fs-5">${{ total|floatformat:0 }}</span>
         </li>
       </ul>
-      <a href="{% url 'ver_carrito' %}">← Modificar carrito</a>
+      <a href="{% url 'ver_carrito' %}">← Volver al carrito</a>
     </div>
   </div>
 
   <div class="col-md-7">
-    <div class="card tarjeta p-4">
+    <div class="card tarjeta tarjeta-acento-izq p-4">
       <h2 class="h5 fw-bold mb-3">Datos de entrega</h2>
       <form method="post">
         {% csrf_token %}
@@ -44,10 +44,10 @@
           </select>
         </div>
         <div class="mb-3">
-          <label class="form-label" for="notas">Notas para el domiciliario (opcional)</label>
+          <label class="form-label" for="notas">Notas adicionales (opcional)</label>
           <input class="form-control" type="text" id="notas" name="notas" value="{{ datos.notas }}">
         </div>
-        <button class="btn btn-patitas" type="submit">Realizar pedido</button>
+        <button class="btn btn-patitas" type="submit">Finalizar pedido</button>
       </form>
     </div>
   </div>

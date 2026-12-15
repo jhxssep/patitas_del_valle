@@ -14,7 +14,7 @@ def validar_pedido(datos, items):
         producto = item.get("producto")
         if producto is not None and item["cantidad"] > producto.stock:
             errores.append(
-                f"No hay suficiente inventario de «{producto.nombre}» (disponibles: {producto.stock})."
+                f"Solo quedan {producto.stock} unidad(es) de «{producto.nombre}»."
             )
 
     return errores

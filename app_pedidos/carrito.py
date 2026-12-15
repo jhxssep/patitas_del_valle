@@ -21,7 +21,7 @@ def cantidad_de(request, producto_id):
 def agregar(request, producto_id, cantidad=1):
     carrito = leer(request)
     clave = str(producto_id)
-    carrito[clave] = carrito.get(clave, 0) + cantidad
+    carrito[clave] = carrito.get(clave, 0) + max(1, cantidad)
     guardar(request, carrito)
 
 
@@ -42,7 +42,7 @@ def quitar(request, producto_id):
 def agregar_servicio(request, servicio_id, cantidad=1):
     carrito = leer(request)
     clave = f"s_{servicio_id}"
-    carrito[clave] = carrito.get(clave, 0) + cantidad
+    carrito[clave] = carrito.get(clave, 0) + max(1, cantidad)
     guardar(request, carrito)
 
 
