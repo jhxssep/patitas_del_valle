@@ -50,11 +50,11 @@ def registro(request):
                     enviado = False
 
             if enviado:
-                messages.info(request, f"Enviamos un código de 6 dígitos a {datos['email']}.")
+                messages.info(request, f"Te enviamos un código de 6 dígitos a {datos['email']}.")
             else:
                 messages.info(
                     request,
-                    f"Código de verificación generado para {datos['email']}: {codigo}",
+                    f"Código de verificación para {datos['email']}: {codigo}",
                 )
             return redirect("verificar_correo")
 
@@ -67,20 +67,20 @@ def verificar_correo(request):
 
     pendiente = request.session.get("registro_pendiente")
     if not pendiente:
-        messages.warning(request, "Primero complete el formulario de registro.")
+        messages.warning(request, "Completa primero el formulario de registro.")
         return redirect("registro")
 
     errores = []
     if request.method == "POST":
         codigo_ingresado = request.POST.get("codigo", "").strip()
         if codigo_ingresado != pendiente["codigo"]:
-            errores.append("El código de verificación es incorrecto.")
+            errores.append("El código ingresado no coincide. Revísalo e inténtalo de nuevo.")
         else:
             datos = pendiente["datos"]
             if User.objects.filter(username__iexact=datos["username"]).exists():
                 errores.append("Ese nombre de usuario ya fue registrado.")
             elif User.objects.filter(email__iexact=datos["email"]).exists():
-                errores.append("Ese correo electrónico ya fue registrado.")
+                errores.append("Ese correo ya fue registrado.")
             else:
                 usuario = User.objects.create_user(
                     username=datos["username"],
@@ -102,7 +102,7 @@ def verificar_correo(request):
                 login(request, usuario)
                 messages.success(
                     request,
-                    f"¡Bienvenido(a), {usuario.first_name}! Su correo fue verificado y su cuenta creada.",
+                    f"¡Listo, {usuario.first_name}! Correo verificado y cuenta creada.",
                 )
                 return redirect("inicio")
 
@@ -128,7 +128,7 @@ def iniciar_sesion(request):
         )
         if usuario is not None:
             login(request, usuario)
-            messages.success(request, f"Hola de nuevo, {usuario.first_name or usuario.username}.")
+            messages.success(request, f"Qué tal, {usuario.first_name or usuario.username}. Sesión iniciada.")
             destino_seguro = url_has_allowed_host_and_scheme(
                 siguiente, allowed_hosts={request.get_host()}, require_https=request.is_secure()
             )
@@ -143,7 +143,7 @@ def iniciar_sesion(request):
 @require_POST
 def cerrar_sesion(request):
     logout(request)
-    messages.info(request, "Su sesión se cerró correctamente.")
+    messages.info(request, "Cerraste sesión.")
     return redirect("inicio")
 
 
@@ -176,11 +176,8 @@ def editar_perfil(request):
         }
         if not datos["first_name"]:
             errores.append("El nombre es obligatorio.")
-        if datos["telefono"]:
-            if not datos["telefono"].isdigit():
-                errores.append("El teléfono debe contener solo números.")
-            elif len(datos["telefono"]) != 10:
-                errores.append("El teléfono debe tener 10 dígitos.")
+        if datos["telefono"] and (not datos["telefono"].isdigit() or len(datos["telefono"]) != 10):
+            errores.append("El teléfono debe tener 10 dígitos numéricos.")
 
         if not errores:
             request.user.first_name = datos["first_name"]
@@ -192,7 +189,7 @@ def editar_perfil(request):
             perfil_cliente.barrio = datos["barrio"]
             perfil_cliente.save(update_fields=["telefono", "direccion", "barrio"])
 
-            messages.success(request, "Perfil actualizado correctamente.")
+            messages.success(request, "Datos del perfil actualizados.")
             return redirect("perfil")
 
     return render(request, "app_usuarios/editar_perfil.html", {"errores": errores, "datos": datos})
@@ -215,7 +212,7 @@ def nueva_mascota(request):
                 raza=datos["raza"],
                 edad_anios=int(datos["edad_anios"]),
             )
-            messages.success(request, f"{datos['nombre']} fue registrado(a) correctamente.")
+            messages.success(request, f"{datos['nombre']} quedó registrado(a).")
             return redirect("perfil")
 
     return render(
@@ -230,5 +227,5 @@ def nueva_mascota(request):
 def eliminar_mascota(request, id):
     mascota = get_object_or_404(Mascota, id=id, propietario=request.user)
     mascota.delete()
-    messages.info(request, "Mascota eliminada.")
+    messages.info(request, "Mascota eliminada de tu perfil.")
     return redirect("perfil")

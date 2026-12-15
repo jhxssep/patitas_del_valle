@@ -1,12 +1,13 @@
 {% extends 'base.html' %}
 
-{% block titulo %}Crear cuenta{% endblock %}
+{% block titulo %}Registro de cliente{% endblock %}
 
 {% block contenido %}
 <div class="row justify-content-center">
-  <div class="col-lg-7">
-    <div class="card tarjeta p-4">
-      <h1 class="h3 fw-bold mb-3">Crear cuenta de cliente</h1>
+  <div class="col-lg-8">
+    <div class="card tarjeta tarjeta-acento-izq p-4">
+      <h1 class="h3 fw-bold mb-1">Registro de cliente</h1>
+      <p class="text-muted small mb-4">Todos los campos son obligatorios. Al enviar te pediremos confirmar el código enviado a tu correo.</p>
       {% include 'incluidos/errores.html' %}
 
       <form method="post">
@@ -21,7 +22,7 @@
             <input class="form-control" type="text" id="last_name" name="last_name" value="{{ datos.last_name }}" required>
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="username">Nombre de usuario</label>
+            <label class="form-label" for="username">Usuario</label>
             <input class="form-control" type="text" id="username" name="username" value="{{ datos.username }}" required>
           </div>
           <div class="col-md-6">
@@ -33,7 +34,7 @@
             <input class="form-control" type="email" id="email" name="email" value="{{ datos.email }}" required>
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="email2">Confirme su correo electrónico</label>
+            <label class="form-label" for="email2">Repite tu correo electrónico</label>
             <input class="form-control" type="email" id="email2" name="email2" value="{{ datos.email2 }}" required>
           </div>
           <div class="col-md-6">
@@ -41,7 +42,7 @@
             <input class="form-control" type="text" id="barrio" name="barrio" value="{{ datos.barrio }}" required>
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="direccion">Dirección de entrega</label>
+            <label class="form-label" for="direccion">Dirección</label>
             <input class="form-control" type="text" id="direccion" name="direccion" value="{{ datos.direccion }}" required>
           </div>
           <div class="col-md-6">
@@ -49,12 +50,14 @@
             <input class="form-control" type="password" id="password" name="password" required>
           </div>
           <div class="col-md-6">
-            <label class="form-label" for="password2">Repita la contraseña</label>
+            <label class="form-label" for="password2">Confirma tu contraseña</label>
             <input class="form-control" type="password" id="password2" name="password2" required>
           </div>
         </div>
-        <button class="btn btn-patitas mt-3" type="submit">Continuar y verificar correo</button>
-        <a class="btn btn-link mt-3" href="{% url 'login' %}">Ya tengo cuenta</a>
+        <div class="mt-4 d-flex flex-wrap align-items-center gap-2">
+          <button class="btn btn-patitas" type="submit">Enviar código y continuar</button>
+          <a class="btn btn-link text-decoration-none" href="{% url 'login' %}">Ya tengo cuenta</a>
+        </div>
       </form>
     </div>
   </div>

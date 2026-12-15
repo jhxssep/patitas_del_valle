@@ -1,23 +1,25 @@
 {% extends 'base.html' %}
 
-{% block titulo %}Verificar correo{% endblock %}
+{% block titulo %}Confirmar código{% endblock %}
 
 {% block contenido %}
 <div class="row justify-content-center">
   <div class="col-md-6">
-    <div class="card tarjeta p-4">
-      <h1 class="h3 fw-bold mb-2">Verifique su correo</h1>
-      <p class="text-muted">Ingrese el código de 6 dígitos enviado a <strong>{{ correo }}</strong> para completar el registro.</p>
+    <div class="card tarjeta tarjeta-acento-izq p-4">
+      <h1 class="h3 fw-bold mb-2">Confirma tu correo</h1>
+      <p class="text-muted">Escribe el código de 6 dígitos generado para <strong>{{ correo }}</strong> y activa tu cuenta.</p>
       {% include 'incluidos/errores.html' %}
 
       <form method="post">
         {% csrf_token %}
         <div class="mb-3">
-          <label class="form-label" for="codigo">Código de verificación</label>
+          <label class="form-label" for="codigo">Código de 6 dígitos</label>
           <input class="form-control" type="text" id="codigo" name="codigo" maxlength="6" pattern="[0-9]{6}" required autofocus>
         </div>
-        <button class="btn btn-patitas" type="submit">Confirmar y crear cuenta</button>
-        <a class="btn btn-link" href="{% url 'registro' %}">Volver al registro</a>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <button class="btn btn-patitas" type="submit">Verificar y registrar</button>
+          <a class="btn btn-link text-decoration-none" href="{% url 'registro' %}">Cambiar datos</a>
+        </div>
       </form>
     </div>
   </div>
